@@ -15,7 +15,8 @@ Project-specific planning lives in [`project/`](project/README.md).
    conventional commit header**, because PRs are squash-merged and the title becomes the commit on `main`.
 5. Every PR is reviewed before merging. The reviewer either approves (comment starting with
    `APPROVED`) and squash-merges, or requests changes. Nobody merges their own unreviewed work.
-6. Append an entry to [`project/WORKLOG.md`](project/WORKLOG.md) in the same PR.
+6. Add a work-log entry as a new file `project/worklog/YYYY-MM-DD-<topic>.md` in the same PR
+   (see [`project/WORKLOG.md`](project/WORKLOG.md)).
    Experiments go in [`project/LEDGER.md`](project/LEDGER.md); design decisions in
    [`project/DECISIONS.md`](project/DECISIONS.md).
 
@@ -62,6 +63,18 @@ python -m unittest discover -s tests -v
 
 New code needs a small, meaningful correctness test in `tests/` (unittest-compatible).
 CI runs the same checks on every PR, plus a PR-title check.
+
+### On Windows
+
+The course targets Linux. On Windows, set `PYTHONUTF8=1` before running Python, and expect these
+known failures that do not occur on Linux:
+
+- `scripts/check_starter.py` stops when it runs the bash launcher (exit 127).
+- Three course tests error with `WinError 1314` (creating symlinks needs Developer Mode or admin
+  rights) or `WinError 32` (a file lock).
+
+Your own new tests must pass on Windows too. The Ubuntu CI run (or WSL) is authoritative for the
+course checks.
 
 ## Things that must never be committed
 
