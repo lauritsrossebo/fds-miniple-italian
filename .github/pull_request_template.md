@@ -28,7 +28,7 @@ parameter counts, or data provenance? If yes, explain how docs/PROTOCOL.md is st
 
 ## Logging
 
-- [ ] Entry appended to `project/WORKLOG.md`
+- [ ] Work-log entry added in `project/worklog/`
 - [ ] `project/LEDGER.md` updated (if a run, pilot or measurement was made)
 - [ ] `project/DECISIONS.md` updated (if a design decision was made)
 
