@@ -1,11 +1,18 @@
 # Work log
 
-Append-only, newest last. One entry per PR or work session: date, who, what, evidence, next.
+The work log is one file per entry in [`worklog/`](worklog/), named
+`YYYY-MM-DD-<topic>.md`, so parallel pull requests never conflict. Each entry states the date,
+who did the work, what was done, the evidence (commands, outputs, PR numbers) and what comes next.
+Add your entry in the same PR as the work it describes. Entries are never edited after merging;
+corrections go in a new entry.
 
-## 2026-12-08: Repository setup (Coordinator)
+## Entries
 
-- Created private repo `lauritsrossebo/fds-miniple-italian` from course `main` at `99aa2da`; course repo kept as remote `upstream`.
-- Added `CONTRIBUTING.md` (Conventional Commits, PR and review flow), PR template, CPU CI (starter checks, artifact verification, unit tests, PR-title check), and the `project/` planning files.
-- Drafted the Track F proposal: continued pretraining of the 50B base on FineWeb2 Italian with an English-replay comparison. Thresholds and budget marked tentative until the human team confirms them.
-- Local environment: Python 3.12 venv with CPU PyTorch for correctness checks (outside the repo).
-- Next: data pipeline (data engineer) and adaptation trainer/evaluators (training engineer) in parallel; every PR reviewed by the reviewer agent.
+Sorted by file name. Regenerate the list with:
+
+```bash
+ls project/worklog/
+```
+
+- [2026-12-08 Repository setup](worklog/2026-12-08-repository-setup.md)
+- [2026-12-08 Follow-ups from the PR #1 review](worklog/2026-12-08-review-followups.md)
