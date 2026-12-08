@@ -31,7 +31,7 @@ One entry per design decision. Newest last. Format: context, decision, alternati
 ## D-101 (2026-12-08): Italian source snapshot and split sources
 
 - **Context:** Track F needs a pinned, document-disjoint Italian train/dev/test. FineWeb2 `ita_Latn` has 87 train shards (357 GB) and one held-out `test` parquet (41,029 documents), which the card says should not be trained on.
-- **Decision:** Pin `HuggingFaceFW/fineweb-2` at `af9c13333eb981300149d5ca60a8e9d659b276b9`. Dev and test (2M tokens each by default) come from the FineWeb2 `test` parquet in a seeded order, dev first. Train (at least 500M tokens) comes only from the `train` shards. No rehydration by `minhash_cluster_size`, and no extra language or quality filter beyond dropping empty documents.
+- **Decision:** Pin `HuggingFaceFW/fineweb-2` at `af9c13333eb981300149d5ca60a8e9d659b276b9`. Dev and test (2M tokens each by default) come from the FineWeb2 `test` parquet in a seeded order, dev first. Train (at least 500M tokens) comes only from the `train` shards. No rehydration by `minhash_cluster_size`, and no extra language or quality filter beyond dropping empty documents and documents containing special-token strings (see `ITALIAN_DATA.md`).
 - **Alternatives:** Carving dev/test out of train shards (this would give up the upstream held-out boundary); rehydration (this would introduce repeats, but we want none within the budget); our own quality filter (this would be a second variable alongside replay).
 - **Consequences:** Train/test disjointness holds by construction upstream and is re-checked by our dedup. The corpus follows FineWeb2's deduplicated distribution. See `project/data/ITALIAN_DATA.md`.
 

@@ -46,7 +46,9 @@ The design decisions are D-101 to D-104 in [`../DECISIONS.md`](../DECISIONS.md).
 
 1. **Dev and test** come from FineWeb2's held-out `test` parquet for `ita_Latn`. The card says the test split
    "should not be trained on". Documents are put in a seeded order (`default_rng([seed, 0])`), then
-   dev is filled to `--dev-tokens`, then test to `--test-tokens`. The rest of that file is unused.
+   dev is filled to `--dev-tokens`, then test to `--test-tokens`. The rest of that file is unused for training and evaluation.
+   The tokenizer-statistics sample ([`TOKENIZER_STATS.md`](TOKENIZER_STATS.md)) also comes from this parquet,
+   via a different seeded permutation, so it overlaps dev/test. It is a measurement only and is never trained on.
 2. **Train** comes from the `train` shards. The shards are grouped by duplicate-cluster size: the `000_*`
    shards hold documents from large duplicate clusters, and the `004_*` shards hold small clusters. Within a shard, row
    groups are sorted by Common Crawl dump. Reading one shard from the start would therefore give a biased sample. Instead:
@@ -56,7 +58,12 @@ The design decisions are D-101 to D-104 in [`../DECISIONS.md`](../DECISIONS.md).
    The pool is then **globally shuffled** (`default_rng([seed, 3])`). The course trainer reads token files
    sequentially, so any prefix (for example a 50M-token pilot) is a random sample of the whole train split.
 3. **Cleaning** (counts are written to `metadata.json` → `dedup.stats`):
-   - Empty documents are dropped. There is no other language or quality filter: FineWeb2 is already filtered,
+   - Empty documents are dropped, and so is any document whose text contains one of the tokenizer's nine
+     special-token strings (e.g. `<|bos|>`). Such a string encodes to the special id even with
+     `add_special_tokens=False` and would forge a document boundary. These count as `removed_special_token`,
+     and the packer refuses to publish a file whose BOS count differs from its document count. None
+     occurred in the local sample.
+     There is no other language or quality filter: FineWeb2 is already filtered,
      language-identified and MinHash-deduplicated per language. We do not "rehydrate" (upsample by
      `minhash_cluster_size`), so no document repeats.
    - **Exact duplicates:** a blake2b-128 hash of the NFKC, case-folded, whitespace-collapsed text. They are

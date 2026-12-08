@@ -12,7 +12,9 @@ Full results, including the sources and package versions, are in [`tokenizer_sta
   `78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272` (checked by the script).
 - **Italian sample:** 2,000 documents from the pinned FineWeb2 `ita_Latn` held-out `test` parquet
   (revision `af9c13333eb981300149d5ca60a8e9d659b276b9`, 41,029 documents). The documents are a seeded
-  permutation (`default_rng([1337, 10])`), first 2,000 taken.
+  permutation (`default_rng([1337, 10])`), first 2,000 taken. This is the same parquet that dev and test are
+  drawn from (with a different permutation), so the sample overlaps those splits. That is fine for a
+  tokenizer measurement, which trains nothing and makes no decision based on dev or test loss.
 - **English sample:** the first 2,000 complete documents of the frozen `baselines/validation/val_l2.bin`
   (Ultra-FineWeb L2), decoded with the same tokenizer and re-encoded.
 - Texts are encoded exactly like the data pipeline (`add_special_tokens=False`). BOS is not counted.
