@@ -16,3 +16,8 @@ ls project/worklog/
 
 - [2026-12-08 Repository setup](worklog/2026-12-08-repository-setup.md)
 - [2026-12-08 Follow-ups from the PR #1 review](worklog/2026-12-08-review-followups.md)
+- [2026-12-08 Continued-pretraining trainer and evaluators](worklog/2026-12-08-adapt-trainer.md)
+- [2026-12-08 Italian corpus pipeline and tokenizer statistics](worklog/2026-12-08-data-pipeline.md)
+- [2026-12-08 Status after milestones M0–M2](worklog/2026-12-08-status-m0-m2.md)
+
+Only the coordinator updates this list, after the corresponding PRs are merged.

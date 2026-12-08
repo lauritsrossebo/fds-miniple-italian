@@ -23,16 +23,19 @@ bits per byte. See the [proposal](PROPOSAL.md) for the exact plan.
 | [WORKLOG.md](WORKLOG.md) | Chronological log of work, one entry per PR or work session |
 | [DECISIONS.md](DECISIONS.md) | Design decisions with the reasons and alternatives considered |
 | [ROLES.md](ROLES.md) | Who does what, including the AI agent team |
+| [ADAPTATION.md](ADAPTATION.md) | How to run the pilot, the main arms and the evaluations on the GPU box |
+| [data/ITALIAN_DATA.md](data/ITALIAN_DATA.md) | Italian corpus: source, license, splits, dedup, preparation commands |
+| [data/TOKENIZER_STATS.md](data/TOKENIZER_STATS.md) | Measured Italian vs English tokenizer efficiency |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Branching, Conventional Commits, PR and review rules |
 
 ## Milestones
 
 | # | Milestone | Needs GPU? | Status |
 |---|---|---|---|
-| M0 | Repository, conventions, CI, proposal draft | No | In progress |
-| M1 | Italian corpus pipeline (pinned source, splits, dedup, packing) and tokenizer statistics | No (CPU) | Planned |
-| M2 | Continued-pretraining trainer (weights-only load, fresh optimizer, replay mixture) and Italian/English evaluators, with CPU correctness tests | No (CPU) | Planned |
-| M3 | Human team confirms proposal, budget and Italian benchmark choice | No | Planned |
+| M0 | Repository, conventions, CI, proposal draft | No | Done (#1, #2) |
+| M1 | Italian corpus pipeline (pinned source, splits, dedup, packing) and tokenizer statistics | No (CPU) | Done (#4); full 500M-token preparation runs on the GPU box |
+| M2 | Continued-pretraining trainer (weights-only load, fresh optimizer, replay mixture) and Italian/English evaluators, with CPU correctness tests | No (CPU) | Done (#3); GPU paths untested until the pilot |
+| M3 | Human team confirms proposal, budget and Italian benchmark choice | No | Open (issue #8) |
 | M4 | Rent one RTX 3090, prepare data, run a short pilot | Yes | Planned |
 | M5 | Main arms (0% and 20% English replay), evaluation, ablation | Yes | Planned |
 | M6 | Italian benchmark evaluation, report, slides, artifacts | Partly | Planned |

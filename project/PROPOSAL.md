@@ -35,7 +35,7 @@
   - Correctness (CPU): weight-only loading reproduces the base model's logits exactly; fresh optimizer state; mixture ratio and token counters are exact; validation does not change model or loader state; target shift and document boundaries in packed Italian data.
   - Pilot: about 50M tokens, used only to choose the peak LR and to check throughput and memory.
   - Ablation *(tentative)*: peak LR (0.5× vs 1×) on the R20 arm, or a 5% replay arm, chosen after the pilot.
-- **Stopping conditions and checkpoint saving:** stop a run early only if the loss diverges (NaN, or Italian dev CE rising for three consecutive evaluations). Save a model-only snapshot (about 0.3 GB in BF16 instead of 1.4 GB for a full checkpoint) at every evaluation point, a full resumable checkpoint every 1,000 updates, and a full checkpoint at the final update.
+- **Stopping conditions and checkpoint saving:** stop a run early only if the loss diverges (NaN, or Italian dev CE rising for three consecutive evaluations). Save a model-only snapshot in FP32 (about 0.59 GB, so intermediate numbers match the in-run model; a full checkpoint is 1.4 GB) at every evaluation point, a full resumable checkpoint every 1,000 updates, and a full checkpoint at the final update.
 - **Final evaluation / untouched test plan:** all decisions use the Italian **dev** split and the public English validation. The Italian **test** split is evaluated once per final arm. Italian downstream tasks: a fixed, documented subset of ItaEval / Evalita-LLM / ITA-Bench tasks (to be chosen in M3), with original prompts and metrics.
 - **Primary references and code revisions:**
   - Course source: `spindro/miniple-challenge` at `99aa2da`.
