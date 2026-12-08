@@ -21,7 +21,8 @@ Sources and splits (see ``project/data/ITALIAN_DATA.md``):
   duplicate-cluster size and row groups are sorted by Common Crawl dump, so reading a
   single shard sequentially would give a biased sample.
 
-Cleaning: empty documents are dropped; exact duplicates (hash of whitespace-collapsed,
+Cleaning: empty documents and documents containing a literal special-token string of the
+tokenizer (e.g. ``<|bos|>``, which would encode to the BOS id) are dropped; exact duplicates (hash of whitespace-collapsed,
 NFKC, case-folded text) are removed within and across splits; near duplicates are
 removed by hashing normalized long lines (paragraphs): a candidate is dropped if at
 least ``--near-dup-threshold`` of its line characters, or of any earlier eval
@@ -156,6 +157,7 @@ class FilterStats:
     removed_empty: int = 0
     removed_exact_duplicate: int = 0
     removed_near_duplicate: int = 0
+    removed_special_token: int = 0
 
     def as_dict(self) -> dict[str, int]:
         return dict(self.__dict__)
@@ -165,11 +167,16 @@ class FilterStats:
 class Deduplicator:
     near: NearDupIndex
     seen: set[bytes] = field(default_factory=set)
+    # Literal special-token strings in web text (e.g. "<|bos|>") are encoded to the special
+    # ids even with add_special_tokens=False, which would forge document boundaries.
+    special_tokens: tuple[str, ...] = ()
 
     def reason(self, text: str, key: bytes) -> str | None:
         """Why a document must be dropped, or None to keep it. Does not commit."""
         if not text.strip():
             return "empty"
+        if any(token in text for token in self.special_tokens):
+            return "special"
         if key in self.seen:
             return "exact"
         if self.near.is_near_duplicate(text):
@@ -185,8 +192,15 @@ def _count(stats: FilterStats, reason: str | None) -> None:
         stats.removed_empty += 1
     elif reason == "exact":
         stats.removed_exact_duplicate += 1
+    elif reason == "special":
+        stats.removed_special_token += 1
     else:
         stats.removed_near_duplicate += 1
+
+
+def special_token_strings(tok) -> tuple[str, ...]:
+    """Contents of the tokenizer's added/special tokens (the nine nanochat specials)."""
+    return tuple(sorted(added.content for added in tok.get_added_tokens_decoder().values()))
 
 
 # ------------------------------------------------------------------------- packing
@@ -210,6 +224,7 @@ class TokenFileWriter:
         if self.index_stream:
             self.index_stream.write("document\ttoken_offset\ttokens\tutf8_bytes\tcharacters\tsource_id\n")
         self.digest = hashlib.sha256()
+        self.bos_tokens = 0
         self.tokens = 0
         self.documents = 0
         self.utf8_bytes = 0
@@ -219,6 +234,10 @@ class TokenFileWriter:
         """Append a document that already starts with BOS (used to copy from the train pool)."""
         if tokens.dtype != np.dtype("<u2") or len(tokens) < 1 or int(tokens[0]) != self.bos_id:
             raise ValueError("document must be little-endian uint16 and start with BOS")
+        bos_tokens = int(np.count_nonzero(tokens == self.bos_id))
+        if bos_tokens != 1:
+            raise ValueError(f"document {source_id!r} contains {bos_tokens - 1} BOS token(s) after its start")
+        self.bos_tokens += bos_tokens
         data = tokens.tobytes()
         self.stream.write(data)
         self.digest.update(data)
@@ -236,6 +255,9 @@ class TokenFileWriter:
         return len(tokens)
 
     def close(self) -> dict:
+        if self.bos_tokens != self.documents:  # every file: one BOS per document, nothing else
+            self.abort()
+            raise ValueError(f"{self.path.name}: {self.bos_tokens} BOS tokens for {self.documents} documents")
         self.stream.flush()
         os.fsync(self.stream.fileno())
         self.stream.close()
@@ -536,7 +558,8 @@ def prepare_corpus(cfg: Config, source, tok, tokenizer_sha256: str, log=print) -
     timings: dict[str, float] = {}
     started = time.perf_counter()
 
-    dedup = Deduplicator(NearDupIndex(cfg.min_line_chars, cfg.near_dup_threshold))
+    dedup = Deduplicator(NearDupIndex(cfg.min_line_chars, cfg.near_dup_threshold),
+                         special_tokens=special_token_strings(tok))
     stats = {name: FilterStats() for name in ("dev", "test", "train_pool")}
     splits: dict[str, dict] = {}
 
@@ -640,7 +663,9 @@ def prepare_corpus(cfg: Config, source, tok, tokenizer_sha256: str, log=print) -
             "reference_documents": len(dedup.near),
             "stats": {name: value.as_dict() for name, value in stats.items()},
         },
-        "filters": "Only empty/whitespace-only documents are dropped. No language or quality "
+        "special_token_strings": list(dedup.special_tokens),
+        "filters": "Empty/whitespace-only documents and documents containing a literal special-token "
+                   "string of the tokenizer (e.g. '<|bos|>') are dropped. No language or quality "
                    "filtering beyond FineWeb2's own; no rehydration (minhash_cluster_size ignored).",
         "timings_seconds": {name: round(value, 2) for name, value in timings.items()},
     }

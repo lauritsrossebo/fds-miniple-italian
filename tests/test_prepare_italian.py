@@ -220,7 +220,8 @@ class DedupTests(unittest.TestCase):
             self.assertEqual(position, len(eval_docs))
             self.assertEqual(dev["documents"], 3)
             self.assertEqual(stats.as_dict(), {"considered": 6, "kept": 3, "removed_empty": 1,
-                                               "removed_exact_duplicate": 1, "removed_near_duplicate": 1})
+                                               "removed_exact_duplicate": 1, "removed_near_duplicate": 1,
+                                               "removed_special_token": 0})
 
             pool = pi.TrainPool(root / "pool.tmp", BOS, 32_768)
             train_stats = pi.FilterStats()
@@ -230,8 +231,64 @@ class DedupTests(unittest.TestCase):
             pool.close()
             self.assertEqual(sorted(pool.source_ids), ["t3", "t4", "t5"])
             self.assertEqual(train_stats.as_dict(), {"considered": 7, "kept": 3, "removed_empty": 1,
-                                                     "removed_exact_duplicate": 2, "removed_near_duplicate": 1})
+                                                     "removed_exact_duplicate": 2, "removed_near_duplicate": 1,
+                                                     "removed_special_token": 0})
             self.assertEqual(len(dedup.near), 3, "train documents must not enter the eval index")
+
+
+class SpecialTokenTests(unittest.TestCase):
+    def test_literal_bos_string_in_text_would_forge_a_document_boundary(self):
+        ids = TOKENIZER.encode("prima <|bos|> dopo", add_special_tokens=False).ids
+        self.assertIn(BOS, ids)  # why such documents must be dropped
+        self.assertIn("<|bos|>", pi.special_token_strings(TOKENIZER))
+        self.assertEqual(len(pi.special_token_strings(TOKENIZER)), 9)
+
+    def test_eval_documents_with_special_token_strings_are_dropped_and_counted(self):
+        rng = random.Random(3)
+        clean = [make_text(rng) for _ in range(3)]
+        docs = [pi.Doc(clean[0], "e0"), pi.Doc(make_text(rng) + "\n<|bos|>" + make_text(rng), "forged-bos"),
+                pi.Doc(clean[1], "e1"), pi.Doc("Testo con <|user_start|> dentro.\n" + make_text(rng), "forged-user"),
+                pi.Doc(clean[2], "e2")]
+        target = sum(len(TOKENIZER.encode(text, add_special_tokens=False).ids) + 1 for text in clean)
+        with tempfile.TemporaryDirectory() as directory:
+            dedup = pi.Deduplicator(pi.NearDupIndex(50, 0.5), special_tokens=pi.special_token_strings(TOKENIZER))
+            stats = pi.FilterStats()
+            writer = pi.TokenFileWriter(Path(directory) / "dev_it.bin", BOS, 32_768)
+            self.assertEqual(pi.fill_split(docs, 0, writer, target, dedup, stats, TOKENIZER, 2), len(docs))
+            info = writer.close()
+            self.assertEqual((stats.considered, stats.kept, stats.removed_special_token), (5, 3, 2))
+            tokens, segs = segments(Path(directory) / info["file"])
+            self.assertEqual(int(np.count_nonzero(tokens == BOS)), info["documents"])
+            self.assertEqual(info["documents"], 3)
+
+    def test_train_documents_with_special_token_strings_are_dropped_and_counted(self):
+        splits = toy_corpus()
+        rng = random.Random(4)
+        forged = pi.Doc(make_text(rng) + " <|bos|> " + make_text(rng), "train-forged")
+        for group in splits["train"][sorted(splits["train"])[0]]:
+            group.insert(0, forged)
+        with tempfile.TemporaryDirectory() as directory:
+            # train_row_groups equals the 20 available row groups, so every forged copy is read.
+            metadata = run(directory, splits, train_tokens=20_000)
+            self.assertEqual(metadata["dedup"]["stats"]["train_pool"]["removed_special_token"], 5)
+            self.assertIn("<|bos|>", metadata["special_token_strings"])
+            for name in pi.SPLITS:
+                info = metadata["splits"][name]
+                tokens, _ = segments(Path(directory) / info["file"])
+                self.assertEqual(int(np.count_nonzero(tokens == BOS)), info["documents"])
+                index = (Path(directory) / info["document_index"]).read_text(encoding="utf-8")
+                self.assertNotIn("forged", index)
+
+    def test_writer_rejects_a_second_bos_inside_a_document(self):
+        with tempfile.TemporaryDirectory() as directory:
+            writer = pi.TokenFileWriter(Path(directory) / "dev_it.bin", BOS, 32_768)
+            with self.assertRaisesRegex(ValueError, "BOS"):
+                writer.add_tokens(np.array([BOS, 5, BOS, 6], dtype="<u2"), 4, 4, "forged")
+            writer.add([5, 6], "ab", "ok")
+            writer.bos_tokens += 1  # simulate a corrupted count: close must refuse to publish
+            with self.assertRaisesRegex(ValueError, "BOS tokens for 1 documents"):
+                writer.close()
+            self.assertEqual(list(Path(directory).iterdir()), [])
 
 
 class MetadataTests(unittest.TestCase):
