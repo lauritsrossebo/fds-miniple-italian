@@ -28,6 +28,8 @@ jobs:
           fi
 
   cpu-checks:
+    # Editing only the PR title/description should not re-run the CPU checks.
+    if: github.event_name != 'pull_request' || github.event.action != 'edited'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
