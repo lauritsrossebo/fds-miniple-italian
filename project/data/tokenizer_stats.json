@@ -1,0 +1,89 @@
+{
+  "tokenizer_sha256": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272",
+  "tokenizer_model": {
+    "type": "BPE",
+    "byte_fallback": false,
+    "unk_token": null,
+    "pre_tokenizer": "Split regex + ByteLevel"
+  },
+  "unk_note": "Byte-level BPE without an [UNK] token: every byte is representable, so the [UNK] share is 0 by construction. The analogue reported is the share of tokens whose bytes are an incomplete UTF-8 character (e.g. an accented letter split into two byte tokens).",
+  "italian_source": {
+    "dataset": "HuggingFaceFW/fineweb-2",
+    "config": "ita_Latn",
+    "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+    "files": [
+      {
+        "path": "data/ita_Latn/test/000_00000.parquet",
+        "size": 63821346,
+        "lfs_sha256": "2daa4433781837cb71c9d2caa23ac89c0f6c2228fe4366ad54df3002b7e40c42",
+        "num_row_groups": 42,
+        "row_groups_used": "all"
+      }
+    ],
+    "sample": "seeded permutation default_rng([1337, 10]), first 2000 documents of 41029"
+  },
+  "english_source": {
+    "file": "baselines/validation/val_l2.bin",
+    "sample": "first 2000 complete BOS-delimited documents, decoded"
+  },
+  "italian": {
+    "documents": 2000,
+    "tokens": 2453136,
+    "utf8_bytes": 6733493,
+    "characters": 6647069,
+    "whitespace_words": 1030016,
+    "tokens_per_utf8_byte": 0.3643184896754181,
+    "tokens_per_character": 0.3690552933932234,
+    "tokens_per_word": 2.381648440412576,
+    "utf8_bytes_per_token": 2.7448510804129898,
+    "characters_per_token": 2.709621072781941,
+    "non_ascii_character_share": 0.009359613989263538,
+    "document_tokens": {
+      "mean": 1226.568,
+      "p10": 204.0,
+      "median": 699.0,
+      "p90": 2401.4000000000005,
+      "p99": 7485.15,
+      "max": 163853
+    },
+    "unk_token_share": 0.0,
+    "partial_utf8_token_share": 0.01745398542926279
+  },
+  "english": {
+    "documents": 2000,
+    "tokens": 1585772,
+    "utf8_bytes": 7425910,
+    "characters": 7387316,
+    "whitespace_words": 1187495,
+    "tokens_per_utf8_byte": 0.21354581458703378,
+    "tokens_per_character": 0.21466145485044907,
+    "tokens_per_word": 1.3353925700739793,
+    "utf8_bytes_per_token": 4.682835867955797,
+    "characters_per_token": 4.658498195200823,
+    "non_ascii_character_share": 0.002996352125724688,
+    "document_tokens": {
+      "mean": 792.886,
+      "p10": 138.9,
+      "median": 439.0,
+      "p90": 1528.3000000000004,
+      "p99": 6202.479999999998,
+      "max": 29428
+    },
+    "unk_token_share": 0.0,
+    "partial_utf8_token_share": 0.005428270898969083
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "tokenizers": "0.23.3",
+    "huggingface_hub": "1.33.0",
+    "pyarrow": "26.0.1",
+    "fsspec": "2026.6.0",
+    "datasets": "5.0.1"
+  },
+  "command": [
+    "scripts/tokenizer_stats.py",
+    "--out",
+    "project/data/tokenizer_stats.json"
+  ],
+  "italian_over_english_tokens_per_byte": 1.7060436908115315
+}
