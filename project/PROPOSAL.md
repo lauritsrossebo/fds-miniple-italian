@@ -14,7 +14,7 @@
   - Italian: mean next-token CE (nats) and bits per byte on a frozen, document-disjoint Italian **test** split, with the frozen course tokenizer.
   - English retention: frozen L2 CE on the course validation protocol (128 × 2048 targets) and the four zero-shot benchmarks without `--limit`.
   - Success for H1 *(tentative)*: Italian test bits per byte improves by at least 10% relative over the base.
-  - Success for H2 *(tentative)*: the replay arm's English L2 CE increase over the base is at most half of the no-replay arm's increase, while keeping at least 90% of the no-replay arm's Italian improvement.
+  - Success for H2 *(tentative)*: let ΔEN(arm) = English L2 CE(arm) − CE(base). H2 is supported if ΔEN(R20) ≤ 0.5 × ΔEN(R0) **and** ΔEN(R0) ≥ 0.02 nats, while R20 keeps at least 90% of R0's Italian bits-per-byte improvement. If ΔEN(R0) < 0.02 nats, forgetting is too small for replay to matter at this budget and H2 is reported as "not testable", not as supported.
 - **Control and treatment:**
   - Control A (no training): unmodified 50B checkpoint, SHA256 `957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898`.
   - Arm R0: Italian-only continued pretraining.
@@ -24,10 +24,10 @@
 - **Starting checkpoint and inherited budget:** `baselines/50b/final_l3_mix.pt` (SHA256 above), inherited 49,999,872,000 pretraining tokens, reported separately from adaptation tokens. Weights only are loaded; optimizer, schedule and data-loader state start fresh.
 - **Data sources/revisions, tokenizer, splits, mixture, planned repeats:**
   - Italian: Hugging Face `HuggingFaceFW/fineweb-2`, config `ita_Latn`, pinned revision (to be recorded by the data pipeline PR). Bounded subset, document-disjoint train/dev/test, exact and near-duplicate removal across splits, no repeats within the budget.
-  - English replay: the course's prepared 3B corpus (`decay_l2.bin`, Ultra-FineWeb L2). Note: this is not the 50B model's original training data; it is disclosed as a replay proxy.
+  - English replay: the course's prepared 3B corpus (`decay_l2.bin`, Ultra-FineWeb L2). The 50B model was also trained on Ultra-FineWeb, but with different, historical slices, so the replay documents may or may not overlap with what it saw. The overlap is unverified; we disclose the replay stream as drawn from the same source distribution, not as the model's original data.
   - Tokenizer: frozen course tokenizer (SHA256 `78025606…2272`). Italian tokens per byte and per character are measured before choosing the budget.
 - **Training token budget, evaluation grid, LR schedule** *(tentative)*:
-  - 400M adaptation tokens per arm (about 2,441 updates of 163,840 tokens).
+  - **2,442 updates of 163,840 tokens = 400,097,280 adaptation tokens per arm**, identical for every arm.
   - Validation on Italian dev and English L2 every 250 updates and at the final update.
   - Fresh optimizer; linear warmup over the first 2% of updates to a re-warmed peak, then linear decay to zero. Peak LR to be chosen in the pilot (candidates: 0.5× and 1× the original peaks, Muon 8e-4 / AdamW 6e-4).
 - **GPU model/allocation, GPU-hours:** one rented RTX 3090 (Vast.ai). The baseline ran at about 78.8k tokens/s, so 400M tokens ≈ 1.4 h plus evaluation. Estimated total including pilots, two arms, one ablation and benchmark evaluation: **about 8 GPU-hours** *(tentative)*, roughly $2–4 at the illustrative course price.
@@ -35,7 +35,7 @@
   - Correctness (CPU): weight-only loading reproduces the base model's logits exactly; fresh optimizer state; mixture ratio and token counters are exact; validation does not change model or loader state; target shift and document boundaries in packed Italian data.
   - Pilot: about 50M tokens, used only to choose the peak LR and to check throughput and memory.
   - Ablation *(tentative)*: peak LR (0.5× vs 1×) on the R20 arm, or a 5% replay arm, chosen after the pilot.
-- **Stopping conditions and checkpoint saving:** stop a run early only if the loss diverges (NaN, or Italian dev CE rising for three consecutive evaluations). Save checkpoints at every evaluation point and at the final update.
+- **Stopping conditions and checkpoint saving:** stop a run early only if the loss diverges (NaN, or Italian dev CE rising for three consecutive evaluations). Save a model-only snapshot (about 0.3 GB in BF16 instead of 1.4 GB for a full checkpoint) at every evaluation point, a full resumable checkpoint every 1,000 updates, and a full checkpoint at the final update.
 - **Final evaluation / untouched test plan:** all decisions use the Italian **dev** split and the public English validation. The Italian **test** split is evaluated once per final arm. Italian downstream tasks: a fixed, documented subset of ItaEval / Evalita-LLM / ITA-Bench tasks (to be chosen in M3), with original prompts and metrics.
 - **Primary references and code revisions:**
   - Course source: `spindro/miniple-challenge` at `99aa2da`.
