@@ -28,6 +28,34 @@ One entry per design decision. Newest last. Format: context, decision, alternati
 - **Decision:** Private GitHub repo `lauritsrossebo/fds-miniple-italian` seeded from the course repo (`upstream`). Conventional Commits, PR-only changes to `main`, squash merges with conventional PR titles, a reviewer for every PR, CPU CI, and the logs in `project/`.
 - **Consequences:** Course updates are merged from `upstream` via PRs. Data and checkpoints stay out of Git.
 
+## D-101 (2026-12-08): Italian source snapshot and split sources
+
+- **Context:** Track F needs a pinned, document-disjoint Italian train/dev/test. FineWeb2 `ita_Latn` has 87 train shards (357 GB) and one held-out `test` parquet (41,029 documents), which the card says should not be trained on.
+- **Decision:** Pin `HuggingFaceFW/fineweb-2` at `af9c13333eb981300149d5ca60a8e9d659b276b9`. Dev and test (2M tokens each by default) come from the FineWeb2 `test` parquet in a seeded order, dev first. Train (at least 500M tokens) comes only from the `train` shards. No rehydration by `minhash_cluster_size`, and no extra language or quality filter beyond dropping empty documents and documents containing special-token strings (see `ITALIAN_DATA.md`).
+- **Alternatives:** Carving dev/test out of train shards (this would give up the upstream held-out boundary); rehydration (this would introduce repeats, but we want none within the budget); our own quality filter (this would be a second variable alongside replay).
+- **Consequences:** Train/test disjointness holds by construction upstream and is re-checked by our dedup. The corpus follows FineWeb2's deduplicated distribution. See `project/data/ITALIAN_DATA.md`.
+
+## D-102 (2026-12-08): Stratified row-group sampling and a global shuffle for train
+
+- **Context:** The train shards are grouped by duplicate-cluster size (`000_*` large clusters, `004_*` small ones), and row groups inside a shard are sorted by Common Crawl dump. The course trainer reads token files sequentially from offset 0.
+- **Decision:** Draw row groups from every shard in proportion to shard size (stochastic rounding), uniformly within a shard, with the seed fixed. Deduplicate into a temporary pool, globally shuffle the pool with the seed, and write documents until the train target is reached.
+- **Alternatives:** Reading one or two shards (biased by cluster size and dump era); `datasets` streaming shuffle (it reads shards one after another, so it has the same bias with a 10k-document buffer); reading footers of all shards first (1.1 GB before any data arrives).
+- **Consequences:** Any prefix of `train_it.bin`, such as a pilot, is a random sample of the train split. Preparation must open about 87 parquet footers (~13 MB each) over the network; this is acceptable for a one-off ~30-minute job.
+
+## D-103 (2026-12-08): Exact hash plus line-hash near-duplicate check
+
+- **Context:** Leakage between train and dev/test must be checked (AGENTS.md). FineWeb2 is already globally MinHash-deduplicated per language, so a cheap safety net suffices.
+- **Decision:** Exact dedup uses blake2b-128 of NFKC, case-folded, whitespace-collapsed text, applied within and across all splits. For near duplicates, normalized lines of at least 50 characters are hashed. A later document is dropped if shared lines cover at least 50% of its own line characters or of any earlier eval document. Checks run dev → test → train; train is checked against dev and test, and only the later split loses documents.
+- **Alternatives:** MinHash LSH over word shingles (more general, but more code and CPU, and it duplicates FineWeb2's own step); no near-duplicate check.
+- **Consequences:** The check is dependency-free and costs about 1 s of CPU per 1,000-document row group, including tokenization (measured on 3 row groups). On the sample it removed 4 of 1,761 test candidates and 23 of 8,000 train candidates. The removed train documents were site-template pages, not strict copies, so the check is conservative. Paraphrases and pages with only short lines are not caught.
+
+## D-104 (2026-12-08): Whole-document packing for the Italian files
+
+- **Context:** `prepare_data.py` truncates the last document of each file at the token target. Its packer also reports no per-split document or byte counts.
+- **Decision:** Reuse the course conventions: the frozen tokenizer via `tokenizer_utils`, a SHA256 check, `[BOS] + tokens` per document, flat `uint16`, and no document crossing files. The packing loop is new and writes whole documents only, stopping at the first document that reaches the target. The course packer is left unchanged.
+- **Alternatives:** Calling `pack_stream_across_targets` (truncated last document, so inexact bytes; no counts); changing it (would alter the course pipeline's behaviour).
+- **Consequences:** `utf8_bytes` matches each file exactly, so dev/test bits per byte is exact. Files overshoot their targets by less than one document. There is no extra trailing label token: a loader needs `tokens >= batch*seq + 1`.
+
 ## D-201 (2026-12-08): Replay mixture granularity: exact rows per update
 
 - **Context:** An update is 20 × 2048 × 4 = 80 rows of 2048 tokens. Choosing the source per microbatch (as the course `DecayMixtureLoader` does) only gives multiples of 25%, so 20% replay cannot be exact that way.
