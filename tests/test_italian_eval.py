@@ -5,8 +5,11 @@ installed (as in CI); they then use a local JSON copy in place of the Hugging Fa
 """
 from __future__ import annotations
 
+import contextlib
 import csv
+import hashlib
 import importlib.util
+import io
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -18,7 +21,7 @@ import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adapt_fixtures import BOS, ROOT, tiny_model  # noqa: E402
+from adapt_fixtures import BOS, ROOT, TOKENIZER_SHA256, tiny_model  # noqa: E402
 
 HAS_LM_EVAL = importlib.util.find_spec("lm_eval") is not None
 
@@ -129,7 +132,11 @@ class GeneratorTests(unittest.TestCase):
                 sys.argv = old_argv
             records = [json.loads(line) for line in (tmp / "out/samples.jsonl").read_text(encoding="utf-8").splitlines()]
             self.assertEqual(len(records), 2 * 2 * 2)  # checkpoints x prompts x modes
-            with (tmp / "out/rubric_blind.csv").open(encoding="utf-8") as handle:
+            # --only keeps the seeds of a full run: position in the whole prompts file.
+            self.assertEqual({r["prompt_id"]: r["seed"] for r in records if r["mode"] == "sampled"},
+                             {"it01": 1337, "en02": 1337 + 21})
+            self.assertTrue((tmp / "out/rubric_blind.csv").read_bytes().startswith(b"\xef\xbb\xbf"))  # for Excel
+            with (tmp / "out/rubric_blind.csv").open(encoding="utf-8-sig") as handle:
                 rows = list(csv.DictReader(handle))
             key = json.loads((tmp / "out/blind_key.json").read_text(encoding="utf-8"))
             self.assertEqual(len(rows), len(records))
@@ -142,6 +149,22 @@ class GeneratorTests(unittest.TestCase):
                 self.assertEqual(match[0]["continuation"], row["continuation"])
             summary = json.loads((tmp / "out/summary.json").read_text(encoding="utf-8"))
             self.assertEqual(set(summary["indicators"]), {"base", "r0"})
+
+    def test_cli_refuses_a_directory_with_content(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scored = Path(tmp) / "rubric_blind.csv"
+            scored.write_text("S001,scored by hand", encoding="utf-8")
+            old_argv = sys.argv
+            try:
+                sys.argv = ["generate_italian_samples.py", "--checkpoint", f"base={Path(tmp) / 'none.pt'}",
+                            "--out-dir", tmp, "--device", "cpu"]
+                with contextlib.redirect_stderr(io.StringIO()) as stderr, self.assertRaises(SystemExit):
+                    samples.main()
+            finally:
+                sys.argv = old_argv
+            self.assertIn("already has content", stderr.getvalue())
+            self.assertEqual(scored.read_text(encoding="utf-8"), "S001,scored by hand")
+            self.assertEqual(list(Path(tmp).iterdir()), [scored])
 
 
 @unittest.skipUnless(HAS_LM_EVAL, "lm_eval (requirements-eval.txt) not installed")
@@ -163,6 +186,22 @@ class HarnessTaskTests(unittest.TestCase):
             self.assertEqual(config["dataset_kwargs"]["revision"],
                              revisions["datasets"][config["dataset_path"]]["revision"])
         self.assertEqual(set(used), set(paths.values()))
+
+    def test_provenance_records_hashes_precision_and_versions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "m.pt"
+            model = tiny_model(seed=3, seq_len=64)
+            torch.save({"model": model.state_dict(), "model_config": asdict(model.cfg), "step": 0}, path)
+            data_dir = ROOT / "baselines/validation"
+            harness = bench.load_course_evaluator().MiniPLEHarness(path, data_dir, 2)
+            record = bench.provenance(path, data_dir, harness)
+            self.assertEqual(record["checkpoint_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertEqual(record["tokenizer_sha256"], TOKENIZER_SHA256)
+        cuda = torch.cuda.is_available()
+        self.assertEqual(record["dtype"], "torch.bfloat16" if cuda else "torch.float32")
+        self.assertEqual(record["attention_backend"], "flash" if cuda else "sdpa")
+        self.assertEqual(record["torch_version"], torch.__version__)
+        self.assertTrue(record["datasets_version"] and record["lm_eval_version"])
 
     def test_course_evaluate_module_does_not_shadow_hf_evaluate(self):
         # The course test suite imports scripts/evaluate.py as `evaluate`; the Evalita task code

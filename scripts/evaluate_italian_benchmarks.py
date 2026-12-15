@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib.metadata
 import importlib.util
 import json
 import sys
@@ -23,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
 COURSE_EVALUATOR = SCRIPTS / "evaluate.py"
 DEFAULT_REVISIONS = ROOT / "project/eval/italian_dataset_revisions.json"
+sys.path.insert(0, str(ROOT))
+from validation_reference import sha256_file  # noqa: E402
 
 
 def load_course_evaluator():
@@ -135,6 +138,25 @@ def build_configs(tasks: list[str], revisions: dict[str, Any]):
     return manager, configs, used
 
 
+def provenance(checkpoint: Path, data_dir: Path, model) -> dict[str, Any]:
+    """Hashes, precision and versions that docs/PROTOCOL.md asks to keep with every result."""
+    import torch
+
+    direct_url = json.loads(importlib.metadata.distribution("lm_eval").read_text("direct_url.json") or "{}")
+    return {
+        "checkpoint_sha256": sha256_file(checkpoint),
+        "tokenizer_sha256": sha256_file(data_dir / "tokenizer.json"),
+        # The course harness scores under BF16 autocast on CUDA and in the stored dtype on CPU.
+        "dtype": str(torch.bfloat16 if model.device.type == "cuda"
+                     else next(model.model.parameters()).dtype),
+        "attention_backend": model.model.cfg.attn_backend,
+        "torch_version": torch.__version__,
+        "datasets_version": importlib.metadata.version("datasets"),
+        "lm_eval_version": importlib.metadata.version("lm_eval"),
+        "lm_eval_commit": direct_url.get("vcs_info", {}).get("commit_id"),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--checkpoint", type=Path, required=True)
@@ -167,6 +189,7 @@ def main():
     scores = primary_scores(result["results"])
     report = {
         "checkpoint": str(args.checkpoint),
+        **provenance(args.checkpoint, args.data_dir, model),
         "step": model.step,
         "suite": "italian",
         "zero_shot": True,
