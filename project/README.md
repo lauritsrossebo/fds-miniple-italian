@@ -26,6 +26,7 @@ bits per byte. See the [proposal](PROPOSAL.md) for the exact plan.
 | [ADAPTATION.md](ADAPTATION.md) | How to run the pilot, the main arms and the evaluations on the GPU box |
 | [data/ITALIAN_DATA.md](data/ITALIAN_DATA.md) | Italian corpus: source, license, splits, dedup, preparation commands |
 | [data/TOKENIZER_STATS.md](data/TOKENIZER_STATS.md) | Measured Italian vs English tokenizer efficiency |
+| [eval/README.md](eval/README.md) | Italian benchmarks, fixed prompts and blind scoring protocol |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Branching, Conventional Commits, PR and review rules |
 
 ## Milestones
