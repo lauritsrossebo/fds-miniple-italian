@@ -5,9 +5,9 @@
 ## What
 
 - `scripts/evaluate_italian_benchmarks.py`: zero-shot `xcopa_it`, `hellaswag_it`, `arc_it` and the six Evalita-LLM FAQ prompts through the unchanged course harness (D-301). Report: per-task primary metric with standard error and chance level, Evalita mean/best prompt, dataset revisions used.
-- `scripts/pin_eval_datasets.py`: resolves and test-loads the dataset snapshots once and writes `project/eval/italian_dataset_revisions.json` (not run yet: needs internet access to the Hugging Face Hub).
+- `scripts/pin_eval_datasets.py`: resolves and test-loads the dataset snapshots once and writes `project/eval/italian_dataset_revisions.json`.
 - `project/eval/italian_prompts.json`, `scripts/generate_italian_samples.py`, `project/eval/README.md`: 23 fixed prompts, greedy and seeded sampling, side-by-side file, blind scoring sheet and key, heuristic indicators (D-302).
-- `tests/test_italian_eval.py` (12 tests, 3 skipped without `lm_eval`).
+- `tests/test_italian_eval.py` (15 tests, 4 skipped without `lm_eval`).
 
 ## Evidence
 
@@ -16,13 +16,21 @@
 - Found and fixed while testing: running from `scripts/` makes `import evaluate` resolve to the course `scripts/evaluate.py`, which breaks the Evalita task code (`from evaluate import load`, Hugging Face `evaluate`). The runner imports the course harness under a private name and hides the course module while lm_eval loads task code.
 - Greedy decoding in the generator matches step-by-step argmax of the full forward pass (test).
 
+## Later the same day, on a Windows laptop (CPU, Python 3.12.10, torch 2.8.0)
+
+- All four datasets load from `main` with `datasets` 5.0.1 and are pinned.
+- Fixed: a rerun could overwrite a scored sheet; the sheet had no BOM, so Excel could misread accents; `--only` changed the sampling seeds; the benchmark report had no hashes, precision or versions; Linux checkpoints did not load on Windows.
+- Found and documented in `project/eval/README.md`: FAQ prompts 3 and 4 exceed the context for 4 of 401 documents, and two tasks keep some English in their prompts.
+- Base model: samples, 20-document smoke test and full `xcopa_it` (0.496 ± 0.022, chance 0.50). See EVAL-1 to EVAL-3 in `project/LEDGER.md`.
+- Installing `lm_eval` on Windows needs `LongPathsEnabled` = 1.
+
 ## Not done
 
-- Dataset revisions not pinned and no real benchmark score yet (no Hub access in the environment where this was written).
-- No samples from the real 50B checkpoint yet.
+- Full `hellaswag_it`, `arc_it` and FAQ scores for the base model: too slow on this CPU.
+- Nothing has run on CUDA with the new scripts.
 
 ## Next
 
-1. `python scripts/pin_eval_datasets.py` on a machine with internet; commit the JSON.
-2. Base-model run: `--limit 20` smoke, then the full benchmarks on the GPU used for evaluation; base-model samples on CPU.
+1. Full benchmarks of the base model on the GPU used for the adapted arms, with the same batch size.
+2. Team decides whether to add a length-normalised secondary score for FAQ prompts 1, 2, 5 and 6: `acc` there seems to follow answer length (20 documents, EVAL-2).
 3. Team confirms D-301/D-302 in issue #8.

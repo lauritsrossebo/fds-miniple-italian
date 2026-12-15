@@ -76,7 +76,7 @@ Never edit a prompt after the first samples exist; add new ids instead.
 ### Generate
 
 `scripts/generate_italian_samples.py` runs on CPU or any GPU (SDPA, no KV cache). On a laptop CPU
-the 146M model needs a few minutes per checkpoint for all prompts in both modes.
+(Ryzen 5 5500U) the base model took 21 minutes for all prompts in both modes.
 
 ```bash
 # Before training: the base model only
