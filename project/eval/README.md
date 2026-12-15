@@ -27,6 +27,14 @@ those of the English benchmarks.
   5 and 6 score the answer text itself; prompts 3 and 4 ask for a letter (A–D), which small base
   models usually answer at chance.
 - Expect small effects: report the standard errors next to every score and compare with the base.
+- Known truncation: FAQ prompts 3 and 4 put all four answers in the context, and 4 of the 401
+  documents are then longer than the 2048-token window. The course harness keeps the last tokens, so
+  these documents lose the start of the prompt, where the question is. A full run must report
+  `truncated_requests` = 32 (4 documents × 4 choices × 2 prompts); the other tasks have none. Any
+  other number needs an explanation.
+- Known limitation: the harness definitions keep some English in the prompts. `arc_it` wraps every
+  question in `Question: … Answer:` and `hellaswag_it` starts with an English activity label. We keep
+  them unchanged for comparability and say so when reporting the scores.
 
 ### Pin the dataset snapshots (once, needs internet)
 
@@ -85,7 +93,8 @@ python scripts/generate_italian_samples.py \
 Decoding: `greedy` (deterministic) and `sampled` (temperature 1.0, top-k 20, top-p 0.95, the course
 `generate.py` defaults; prompt *k* uses seed 1337 + *k* for every checkpoint), 80 new tokens, stop at
 a document end (BOS). Outputs: `samples.jsonl`, `side_by_side.md`, `rubric_blind.csv`,
-`blind_key.json`, `summary.json`.
+`blind_key.json`, `summary.json`. `--out-dir` must be new or empty, so a scored sheet is never
+overwritten.
 
 ### Automatic indicators (heuristics, not metrics)
 
@@ -99,15 +108,20 @@ a document end (BOS). Outputs: `samples.jsonl`, `side_by_side.md`, `rubric_blind
 Score `rubric_blind.csv` **before** opening `blind_key.json`. The sheet is shuffled and has no model
 names. Italian rows are scored by a native speaker; English rows by anyone fluent.
 
+The base model's texts are the same in every run on the same machine, so a scorer who has read
+`runs/samples/base` would recognise them in the final sheet. Scorers must not read those files
+first. The base texts of it05, it17 and en02 were shown to a scorer on 2026-12-15: leave these three
+prompts out of the averages, for every model.
+
 | Column | 2 | 1 | 0 |
 |---|---|---|---|
 | `language_0_2` | Only the prompt's language | Mixed or switches language | Mostly another language, or not language |
 | `grammar_0_2` | Grammatical | A few errors (agreement, auxiliary, invented words) | Mostly ungrammatical |
 | `coherence_0_2` | Continues the prompt sensibly, on topic | Partly on topic | Unrelated, or a loop |
 
-`facts_ok_wrong_na`: `ok` or `wrong` only for the factual prompts (it02, it03, it04, it15, it19,
-en01, en03), else `na`. `notes`: one short observation (e.g. "indicativo dopo penso che").
+`facts_ok_wrong_na`: `ok` or `wrong` only for the factual prompts (it02, it03, it04, it12, it15,
+it19, en01, en03), else `na`. `notes`: one short observation (e.g. "indicativo dopo penso che").
 
-Then join scores and key, average per model and mode, and pick for the slides one prompt where
-the adapted model clearly improves and one meaningful **failure case** (the brief's demonstration
-asks for one), each shown next to the base model's continuation.
+Then join scores and key, average per model and mode (without it05, it17 and en02), and pick for the
+slides one prompt where the adapted model clearly improves and one meaningful **failure case** (the
+brief's demonstration asks for one), each shown next to the base model's continuation.
