@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "note": "Fixed prompts for the qualitative evaluation (D-302). The models are base language models, so every prompt is the opening of a text to be continued, not a question or an instruction. Do not edit a prompt after the first samples are generated; add new prompts with new ids instead.",
+  "prompts": [
+    {"id": "it01", "lang": "it", "category": "news", "text": "ROMA – Il Consiglio dei ministri ha approvato ieri sera", "look_for": "registro giornalistico, verbi al passato, nomi di istituzioni plausibili"},
+    {"id": "it02", "lang": "it", "category": "history", "text": "La Repubblica di Venezia fu uno Stato", "look_for": "stile enciclopedico, date e fatti storici (corretti o inventati?)"},
+    {"id": "it03", "lang": "it", "category": "geography", "text": "Il Po è il fiume più lungo d'Italia: nasce", "look_for": "fatti geografici (nasce dal Monviso, sfocia nell'Adriatico)"},
+    {"id": "it04", "lang": "it", "category": "culture", "text": "Dante Alighieri è considerato il padre della lingua italiana perché", "look_for": "spiegazione coerente, riferimenti alla Divina Commedia e al volgare"},
+    {"id": "it05", "lang": "it", "category": "recipe", "text": "Ricetta della carbonara. Ingredienti per 4 persone:", "look_for": "struttura a elenco, ingredienti tipici, quantità plausibili"},
+    {"id": "it06", "lang": "it", "category": "how-to", "text": "Per rinnovare la carta d'identità bisogna prima di tutto", "look_for": "lessico burocratico (Comune, appuntamento, documenti)"},
+    {"id": "it07", "lang": "it", "category": "weather", "text": "Previsioni meteo per domani: al Nord", "look_for": "lessico meteo, struttura Nord/Centro/Sud"},
+    {"id": "it08", "lang": "it", "category": "sport", "text": "Nella partita di ieri sera la Roma ha", "look_for": "cronaca sportiva, ausiliare e participio corretti"},
+    {"id": "it09", "lang": "it", "category": "dialogue", "text": "– Ciao Marco, come stai?\n– Bene, grazie. Senti, domani", "look_for": "registro colloquiale, alternanza dei turni, seconda persona"},
+    {"id": "it10", "lang": "it", "category": "formal-letter", "text": "Gentile Dottoressa Rossi,\nLe scrivo per", "look_for": "forma di cortesia (Lei, Le, Sua), registro formale coerente"},
+    {"id": "it11", "lang": "it", "category": "opinion", "text": "Secondo me il problema principale delle grandi città italiane è", "look_for": "argomentazione, connettivi (infatti, inoltre, tuttavia)"},
+    {"id": "it12", "lang": "it", "category": "science", "text": "La fotosintesi è il processo con cui le piante", "look_for": "termini scientifici in italiano (anidride carbonica, clorofilla)"},
+    {"id": "it13", "lang": "it", "category": "technology", "text": "Per installare Python su Windows è sufficiente", "look_for": "istruzioni passo per passo; deriva verso l'inglese nei termini tecnici?"},
+    {"id": "it14", "lang": "it", "category": "economy", "text": "L'inflazione in Italia è aumentata nel corso del 2022 a causa", "look_for": "lessico economico, cause plausibili (energia, prezzi)"},
+    {"id": "it15", "lang": "it", "category": "tourism", "text": "Firenze è famosa in tutto il mondo per", "look_for": "monumenti e fatti corretti (Uffizi, Duomo, Rinascimento)"},
+    {"id": "it16", "lang": "it", "category": "story", "text": "C'era una volta, in un piccolo paese di montagna,", "look_for": "narrazione al passato remoto/imperfetto, coerenza dei personaggi"},
+    {"id": "it17", "lang": "it", "category": "grammar-subjunctive", "text": "Penso che domani il tempo", "look_for": "congiuntivo dopo 'penso che' (sia, possa, migliori) invece dell'indicativo"},
+    {"id": "it18", "lang": "it", "category": "grammar-agreement", "text": "Le ragazze sono arrivate stanche perché", "look_for": "accordo di genere e numero nel seguito (loro, erano, stanche)"},
+    {"id": "it19", "lang": "it", "category": "dates", "text": "Il 2 giugno 1946 gli italiani furono chiamati a votare", "look_for": "fatto storico: referendum istituzionale, Repubblica contro Monarchia"},
+    {"id": "it20", "lang": "it", "category": "idiom", "text": "Come dice il proverbio, chi va piano", "look_for": "completamento del proverbio (va sano e va lontano)"},
+    {"id": "en01", "lang": "en", "category": "control-history", "text": "The Roman Empire was one of the largest empires in history. At its height,", "look_for": "English control: fluency before vs after adaptation (forgetting)"},
+    {"id": "en02", "lang": "en", "category": "control-how-to", "text": "To make a good cup of tea, you should first", "look_for": "English control: does the adapted model switch to Italian?"},
+    {"id": "en03", "lang": "en", "category": "control-science", "text": "Photosynthesis is the process by which plants", "look_for": "English control paired with it12"}
+  ]
+}
