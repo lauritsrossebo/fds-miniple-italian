@@ -35,6 +35,8 @@ import torch.nn.functional as F
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+from evaluate_italian_benchmarks import linux_paths_loadable  # noqa: E402
 from model import MiniPLE, MiniPLEConfig  # noqa: E402
 from tokenizer_utils import load_fixed_nanochat_tokenizer  # noqa: E402
 
@@ -127,7 +129,8 @@ def sha256_file(path: Path) -> str:
 
 
 def load_model(path: Path, attn: str, device: torch.device) -> MiniPLE:
-    state = torch.load(path, map_location="cpu", weights_only=False)  # trusted course/own files only
+    with linux_paths_loadable():
+        state = torch.load(path, map_location="cpu", weights_only=False)  # trusted course/own files only
     cfg = MiniPLEConfig.from_checkpoint(state["model_config"])
     cfg.attn_backend = attn
     cfg.gradient_checkpointing = False

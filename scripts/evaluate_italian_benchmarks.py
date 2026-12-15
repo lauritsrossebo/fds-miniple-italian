@@ -16,6 +16,8 @@ import contextlib
 import importlib.metadata
 import importlib.util
 import json
+import os
+import pathlib
 import sys
 from pathlib import Path
 from typing import Any
@@ -38,6 +40,31 @@ def load_course_evaluator():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@contextlib.contextmanager
+def linux_paths_loadable():
+    """Let torch.load read checkpoints that were saved on Linux when running on Windows.
+
+    Course checkpoints pickle their run arguments, including ``pathlib.PosixPath`` values, which
+    Windows refuses to create. They are read as ``PurePosixPath`` instead; weights are not affected.
+    """
+    if os.name != "nt":
+        yield
+        return
+    original = pathlib.PosixPath
+    pathlib.PosixPath = pathlib.PurePosixPath
+    try:
+        yield
+    finally:
+        pathlib.PosixPath = original
+
+
+def load_harness(checkpoint: Path, data_dir: Path, batch_size: int):
+    """The unchanged course harness, also for Linux checkpoints on Windows."""
+    harness_class = load_course_evaluator().MiniPLEHarness
+    with linux_paths_loadable():
+        return harness_class(checkpoint, data_dir, batch_size)
 
 
 @contextlib.contextmanager
@@ -175,9 +202,8 @@ def main():
     from lm_eval import simple_evaluate
 
     revisions = load_revisions(args.revisions)
-    harness_class = load_course_evaluator().MiniPLEHarness  # course harness, unchanged
     torch.set_float32_matmul_precision("high")
-    model = harness_class(args.checkpoint, args.data_dir, args.batch_size)
+    model = load_harness(args.checkpoint, args.data_dir, args.batch_size)
     manager, configs, used = build_configs(args.tasks, revisions)
     with hf_evaluate_unshadowed():
         result = simple_evaluate(
