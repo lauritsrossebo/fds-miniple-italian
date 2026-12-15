@@ -173,7 +173,8 @@ def write_blind_rubric(directory: Path, records: list[dict], seed: int) -> None:
     order = list(range(len(records)))
     random.Random(seed).shuffle(order)
     key = {}
-    with (directory / "rubric_blind.csv").open("w", newline="", encoding="utf-8") as handle:
+    # UTF-8 with a BOM: without it Excel misreads the accented letters.
+    with (directory / "rubric_blind.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
         writer.writerow(["sample_id", "prompt_id", "lang", "prompt", "continuation",
                          "language_0_2", "grammar_0_2", "coherence_0_2", "facts_ok_wrong_na",
@@ -222,7 +223,8 @@ def main():
     parser.add_argument("--top-k", type=int, default=20)
     parser.add_argument("--top-p", type=float, default=0.95)
     parser.add_argument("--seed", type=int, default=1337,
-                        help="Sampling seed base: prompt k uses seed + k for every checkpoint")
+                        help="Sampling seed base: the prompt at position k of the prompts file "
+                             "(from 0) uses seed + k for every checkpoint")
     parser.add_argument("--device", default="auto", help="auto, cpu, cuda, cuda:0, ...")
     parser.add_argument("--attn", choices=["sdpa", "flash"], default="sdpa")
     parser.add_argument("--only", nargs="+", help="Only these prompt ids (quick checks)")
@@ -232,6 +234,9 @@ def main():
     names = [name for name, _ in args.checkpoint]
     if len(set(names)) != len(names):
         parser.error("checkpoint names must be unique")
+    if args.out_dir.exists() and (not args.out_dir.is_dir() or any(args.out_dir.iterdir())):
+        parser.error(f"--out-dir {args.out_dir} already has content; use a fresh directory "
+                     "(it may hold a scored rubric_blind.csv)")
 
     device = torch.device(("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto"
                           else args.device)
@@ -239,6 +244,8 @@ def main():
     if device.type == "cuda":
         autocast_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     prompts = json.loads(args.prompts.read_text(encoding="utf-8"))["prompts"]
+    # Position in the whole file, so --only gives each prompt the same seed as a full run.
+    seeds = {p["id"]: args.seed + position for position, p in enumerate(prompts)}
     if args.only:
         prompts = [p for p in prompts if p["id"] in set(args.only)]
         if not prompts:
@@ -252,10 +259,10 @@ def main():
         checkpoints[name] = {"path": str(path), "sha256": sha256_file(path)}
         model = load_model(path, args.attn, device)
         start = time.perf_counter()
-        for index, prompt in enumerate(prompts):
+        for prompt in prompts:
             prompt_ids = [bos] + tokenizer.encode(prompt["text"], add_special_tokens=False).ids
             for mode in args.modes:
-                seed = args.seed + index
+                seed = seeds[prompt["id"]]
                 new, stopped = generate(model, prompt_ids, args.max_new_tokens, mode, bos=bos,
                                         device=device, autocast_dtype=autocast_dtype,
                                         temperature=args.temperature, top_k=args.top_k,
