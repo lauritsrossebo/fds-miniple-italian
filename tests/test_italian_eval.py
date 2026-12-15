@@ -11,6 +11,8 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
+import pathlib
 from dataclasses import asdict
 from pathlib import Path
 import sys
@@ -35,6 +37,35 @@ def load_script(name: str):
 
 bench = load_script("evaluate_italian_benchmarks")
 samples = load_script("generate_italian_samples")
+
+
+class SavedOnLinux:
+    """Pickles as a PosixPath on every system, like the run arguments in the course checkpoints."""
+
+    def __reduce__(self):
+        return pathlib.PosixPath, ("runs/50b/latest.pt",)
+
+
+class LinuxCheckpointTests(unittest.TestCase):
+    def test_checkpoint_with_linux_paths_loads_on_every_system(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "linux.pt"
+            model = tiny_model(seed=4, seq_len=32)
+            torch.save({"model": model.state_dict(), "model_config": asdict(model.cfg), "step": 0,
+                        "args": {"resume": SavedOnLinux()}}, path)
+            original = pathlib.PosixPath
+            if os.name == "nt":  # the failure this guards against
+                with self.assertRaises(NotImplementedError):
+                    torch.load(path, map_location="cpu", weights_only=False)
+            with bench.linux_paths_loadable():
+                state = torch.load(path, map_location="cpu", weights_only=False)
+            self.assertEqual(state["args"]["resume"].as_posix(), "runs/50b/latest.pt")
+            loaded = samples.load_model(path, "sdpa", torch.device("cpu"))
+            for name, tensor in model.state_dict().items():
+                self.assertTrue(torch.equal(tensor, loaded.state_dict()[name]), name)
+            with self.assertRaises(RuntimeError), bench.linux_paths_loadable():
+                raise RuntimeError("a failed load")
+            self.assertIs(pathlib.PosixPath, original)  # restored, also after an error
 
 
 class BenchmarkReportTests(unittest.TestCase):
@@ -191,9 +222,10 @@ class HarnessTaskTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "m.pt"
             model = tiny_model(seed=3, seq_len=64)
-            torch.save({"model": model.state_dict(), "model_config": asdict(model.cfg), "step": 0}, path)
+            torch.save({"model": model.state_dict(), "model_config": asdict(model.cfg), "step": 0,
+                        "args": {"resume": SavedOnLinux()}}, path)
             data_dir = ROOT / "baselines/validation"
-            harness = bench.load_course_evaluator().MiniPLEHarness(path, data_dir, 2)
+            harness = bench.load_harness(path, data_dir, 2)
             record = bench.provenance(path, data_dir, harness)
             self.assertEqual(record["checkpoint_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
         self.assertEqual(record["tokenizer_sha256"], TOKENIZER_SHA256)
