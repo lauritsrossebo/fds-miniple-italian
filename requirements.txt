@@ -1,6 +1,7 @@
 torch>=2.5
 numpy>=1.26
-tokenizers>=0.20
+# tokenizers 1.0.0 removed encode, get_vocab_size and token_to_id from Tokenizer.
+tokenizers>=0.20,<1
 # Frozen validation depends on this version's streaming shuffle algorithm.
 datasets==5.0.1
 tqdm>=4.66

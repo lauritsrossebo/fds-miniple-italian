@@ -24,6 +24,12 @@
 - Base model: samples, 20-document smoke test and full `xcopa_it` (0.496 ± 0.022, chance 0.50). See EVAL-1 to EVAL-3 in `project/LEDGER.md`.
 - Installing `lm_eval` on Windows needs `LongPathsEnabled` = 1.
 
+## 2026-12-16: CI failure in `cpu-checks`
+
+- Cause: `tokenizers` 1.0.0 was released at 02:15 UTC. It removed `encode`, `get_vocab_size`, `get_vocab` and `token_to_id` from `Tokenizer`, and `requirements.txt` had no upper bound. Every fresh install was affected, including `scripts/install.sh` on a GPU box.
+- Fix: `tokenizers>=0.20,<1` in `requirements.txt`. No test changed. The file now differs on purpose from the course's `source_manifest.json`, which is left as the record of the original release.
+- Evidence, in a clean environment built with the CI install steps (Windows, torch 2.15.0 CPU): with 1.0.0 the 13 CI errors appear, plus the 3 known Windows ones; with the fix pip installs 0.23.3 and only the 3 known Windows errors remain.
+
 ## Not done
 
 - Full `hellaswag_it`, `arc_it` and FAQ scores for the base model: too slow on this CPU.
