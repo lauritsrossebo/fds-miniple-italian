@@ -1,0 +1,85 @@
+{
+  "created_utc": "2026-12-15T16:37:42+00:00",
+  "lm_eval_version": "0.4.14.dev0",
+  "datasets_version": "5.0.1",
+  "huggingface_hub_version": "1.33.0",
+  "note": "Written by scripts/pin_eval_datasets.py; read by scripts/evaluate_italian_benchmarks.py",
+  "datasets": {
+    "cambridgeltl/xcopa": {
+      "revision": "042f78955ba48e6404616762fa6e05e839c3907a",
+      "source": "main",
+      "main_sha": "042f78955ba48e6404616762fa6e05e839c3907a"
+    },
+    "alexandrainst/m_hellaswag": {
+      "revision": "9d31dc982bd6285e081e3e3136332a38b9c1d7b7",
+      "source": "main",
+      "main_sha": "9d31dc982bd6285e081e3e3136332a38b9c1d7b7"
+    },
+    "alexandrainst/m_arc": {
+      "revision": "69b0991ee606079105c4f9e271bcc1fef0014e03",
+      "source": "main",
+      "main_sha": "69b0991ee606079105c4f9e271bcc1fef0014e03"
+    },
+    "evalitahf/faq": {
+      "revision": "c78458ff3e660c06db8175550183cbe3febc39ae",
+      "source": "main",
+      "main_sha": "c78458ff3e660c06db8175550183cbe3febc39ae"
+    }
+  },
+  "tasks": {
+    "xcopa_it": {
+      "dataset": "cambridgeltl/xcopa",
+      "name": "it",
+      "split": "test",
+      "documents": 500
+    },
+    "hellaswag_it": {
+      "dataset": "alexandrainst/m_hellaswag",
+      "name": "it",
+      "split": "val",
+      "documents": 9193
+    },
+    "arc_it": {
+      "dataset": "alexandrainst/m_arc",
+      "name": "it",
+      "split": "test",
+      "documents": 1169
+    },
+    "evalita-mp_faq_prompt-1": {
+      "dataset": "evalitahf/faq",
+      "name": null,
+      "split": "test_1",
+      "documents": 401
+    },
+    "evalita-mp_faq_prompt-2": {
+      "dataset": "evalitahf/faq",
+      "name": null,
+      "split": "test_1",
+      "documents": 401
+    },
+    "evalita-mp_faq_prompt-3": {
+      "dataset": "evalitahf/faq",
+      "name": null,
+      "split": "test_1",
+      "documents": 401
+    },
+    "evalita-mp_faq_prompt-4": {
+      "dataset": "evalitahf/faq",
+      "name": null,
+      "split": "test_1",
+      "documents": 401
+    },
+    "evalita-mp_faq_prompt-5": {
+      "dataset": "evalitahf/faq",
+      "name": null,
+      "split": "test_1",
+      "documents": 401
+    },
+    "evalita-mp_faq_prompt-6": {
+      "dataset": "evalitahf/faq",
+      "name": null,
+      "split": "test_1",
+      "documents": 401
+    }
+  }
+}

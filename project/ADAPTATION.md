@@ -105,6 +105,17 @@ python scripts/evaluate.py --checkpoint runs/adapt_r20/final.pt \
   --data-dir baselines/validation --out runs/eval/r20_benchmarks.json
 ```
 
+```bash
+# Italian zero-shot benchmarks (D-301; pin the datasets once first, see project/eval/README.md)
+python scripts/evaluate_italian_benchmarks.py --checkpoint runs/adapt_r20/final.pt \
+  --out runs/eval/r20_it_bench.json
+
+# Fixed-prompt samples for the blind qualitative scoring (D-302; CPU is fine)
+python scripts/generate_italian_samples.py --checkpoint base=baselines/50b/final_l3_mix.pt \
+  --checkpoint r0=runs/adapt_r0/final.pt --checkpoint r20=runs/adapt_r20/final.pt \
+  --out-dir runs/samples/main
+```
+
 `--rows 0` scores every complete 2048-token row of the split; `--rows 128` reproduces the in-run
 dev metric. In the JSON from `evaluate_loss.py` and `evaluate.py`, `step` and `training_tokens`
 count **adaptation** updates only for adapted checkpoints. The inherited 50B budget is in the
