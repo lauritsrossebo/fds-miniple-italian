@@ -1,0 +1,196 @@
+{
+  "checkpoint": "runs/pilot_r20_lr1.0_mb4/final.pt",
+  "checkpoint_sha256": "ed786411c0254637082d10dd9b47d3f896ddc9587d14db892db71c335244235b",
+  "tokenizer_sha256": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272",
+  "dtype": "torch.bfloat16",
+  "attention_backend": "sdpa",
+  "torch_version": "2.14.1+cu132",
+  "datasets_version": "5.0.1",
+  "lm_eval_version": "0.4.14.dev0",
+  "lm_eval_commit": "d6de81643928d653435c431bae19945d41d32520",
+  "step": 305,
+  "suite": "italian",
+  "zero_shot": true,
+  "limit": null,
+  "device": "cuda:0",
+  "batch_size": 16,
+  "dataset_revisions": {
+    "cambridgeltl/xcopa": "042f78955ba48e6404616762fa6e05e839c3907a",
+    "alexandrainst/m_hellaswag": "9d31dc982bd6285e081e3e3136332a38b9c1d7b7",
+    "alexandrainst/m_arc": "69b0991ee606079105c4f9e271bcc1fef0014e03",
+    "evalitahf/faq": "c78458ff3e660c06db8175550183cbe3febc39ae"
+  },
+  "revisions_file": "/workspace/fds-miniple-italian/project/eval/italian_dataset_revisions.json",
+  "truncated_requests": 32,
+  "primary": {
+    "xcopa_it": {
+      "metric": "acc",
+      "value": 0.54,
+      "stderr": 0.022311333245289593,
+      "chance": 0.5
+    },
+    "hellaswag_it": {
+      "metric": "acc_norm",
+      "value": 0.29359295115849016,
+      "stderr": 0.004750018668239374,
+      "chance": 0.25
+    },
+    "arc_it": {
+      "metric": "acc_norm",
+      "value": 0.21899059024807527,
+      "stderr": 0.01210094923081276,
+      "chance": 0.25
+    },
+    "evalita-mp_faq_prompt-1": {
+      "metric": "acc",
+      "value": 0.26433915211970077,
+      "stderr": 0.022049034263224458,
+      "chance": 0.25
+    },
+    "evalita-mp_faq_prompt-2": {
+      "metric": "acc",
+      "value": 0.26683291770573564,
+      "stderr": 0.022115216013775436,
+      "chance": 0.25
+    },
+    "evalita-mp_faq_prompt-3": {
+      "metric": "acc",
+      "value": 0.24688279301745636,
+      "stderr": 0.021559897931655202,
+      "chance": 0.25
+    },
+    "evalita-mp_faq_prompt-4": {
+      "metric": "acc",
+      "value": 0.2518703241895262,
+      "stderr": 0.021704358086694776,
+      "chance": 0.25
+    },
+    "evalita-mp_faq_prompt-5": {
+      "metric": "acc",
+      "value": 0.26433915211970077,
+      "stderr": 0.022049034263224458,
+      "chance": 0.25
+    },
+    "evalita-mp_faq_prompt-6": {
+      "metric": "acc",
+      "value": 0.26683291770573564,
+      "stderr": 0.022115216013775436,
+      "chance": 0.25
+    }
+  },
+  "evalita_faq": {
+    "prompts_scored": 6,
+    "mean_acc": 0.2601828761429759,
+    "max_acc": 0.26683291770573564,
+    "best_prompt": "evalita-mp_faq_prompt-2",
+    "complete": true,
+    "chance": 0.25
+  },
+  "n_samples": {
+    "xcopa_it": {
+      "original": 500,
+      "effective": 500
+    },
+    "hellaswag_it": {
+      "original": 9193,
+      "effective": 9193
+    },
+    "arc_it": {
+      "original": 1169,
+      "effective": 1169
+    },
+    "evalita-mp_faq_prompt-1": {
+      "original": 401,
+      "effective": 401
+    },
+    "evalita-mp_faq_prompt-2": {
+      "original": 401,
+      "effective": 401
+    },
+    "evalita-mp_faq_prompt-3": {
+      "original": 401,
+      "effective": 401
+    },
+    "evalita-mp_faq_prompt-4": {
+      "original": 401,
+      "effective": 401
+    },
+    "evalita-mp_faq_prompt-5": {
+      "original": 401,
+      "effective": 401
+    },
+    "evalita-mp_faq_prompt-6": {
+      "original": 401,
+      "effective": 401
+    }
+  },
+  "results": {
+    "xcopa_it": {
+      "name": "xcopa_it",
+      "alias": "xcopa_it",
+      "sample_len": 500,
+      "acc,none": 0.54,
+      "acc_stderr,none": 0.022311333245289593
+    },
+    "hellaswag_it": {
+      "name": "hellaswag_it",
+      "alias": "hellaswag_it",
+      "sample_len": 9193,
+      "acc,none": 0.2749918416186229,
+      "acc_stderr,none": 0.004657215602173056,
+      "acc_norm,none": 0.29359295115849016,
+      "acc_norm_stderr,none": 0.004750018668239374
+    },
+    "arc_it": {
+      "name": "arc_it",
+      "alias": "arc_it",
+      "sample_len": 1169,
+      "acc,none": 0.17023096663815226,
+      "acc_stderr,none": 0.010997056916200093,
+      "acc_norm,none": 0.21899059024807527,
+      "acc_norm_stderr,none": 0.01210094923081276
+    },
+    "evalita-mp_faq_prompt-1": {
+      "name": "evalita-mp_faq_prompt-1",
+      "alias": "prompt-1",
+      "sample_len": 401,
+      "acc,none": 0.26433915211970077,
+      "acc_stderr,none": 0.022049034263224458
+    },
+    "evalita-mp_faq_prompt-2": {
+      "name": "evalita-mp_faq_prompt-2",
+      "alias": "prompt-2",
+      "sample_len": 401,
+      "acc,none": 0.26683291770573564,
+      "acc_stderr,none": 0.022115216013775436
+    },
+    "evalita-mp_faq_prompt-3": {
+      "name": "evalita-mp_faq_prompt-3",
+      "alias": "prompt-3",
+      "sample_len": 401,
+      "acc,none": 0.24688279301745636,
+      "acc_stderr,none": 0.021559897931655202
+    },
+    "evalita-mp_faq_prompt-4": {
+      "name": "evalita-mp_faq_prompt-4",
+      "alias": "prompt-4",
+      "sample_len": 401,
+      "acc,none": 0.2518703241895262,
+      "acc_stderr,none": 0.021704358086694776
+    },
+    "evalita-mp_faq_prompt-5": {
+      "name": "evalita-mp_faq_prompt-5",
+      "alias": "prompt-5",
+      "sample_len": 401,
+      "acc,none": 0.26433915211970077,
+      "acc_stderr,none": 0.022049034263224458
+    },
+    "evalita-mp_faq_prompt-6": {
+      "name": "evalita-mp_faq_prompt-6",
+      "alias": "prompt-6",
+      "sample_len": 401,
+      "acc,none": 0.26683291770573564,
+      "acc_stderr,none": 0.022115216013775436
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "checkpoint": "runs/pilot_r20_lr0.5_mb4/final.pt",
+  "checkpoint_sha256": "1b157e6260f0332740e9cc7dc0f2120596aa17eea0c581573bf4cffcf8da2edb",
+  "lineage": {
+    "format": "miniple-adapt-full-v1",
+    "completed_updates": 305,
+    "adaptation": {
+      "init_checkpoint": "baselines/50b/final_l3_mix.pt",
+      "init_checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+      "init_checkpoint_kind": "course-full-checkpoint",
+      "init_completed_updates": 305175,
+      "inherited_tokens": 49999872000,
+      "adaptation_tokens": 49971200,
+      "adaptation_updates": 305,
+      "tokens_by_source": {
+        "italian": 39976960,
+        "english_replay": 9994240
+      },
+      "replay_share": "1/5"
+    }
+  },
+  "split": "test",
+  "data_file": "data/italian_fw2/test_it.bin",
+  "data_sha256": "125ad253b27a5f0e1f9a34ed7bf8e505220f8cef49853f32055ebdf29962a490",
+  "data_metadata_sha256": "b2bd7e124eb8f63ed0ba9f4ea12feb696aa8febb6e28ace582a053cf5d3dff06",
+  "split_tokens": 2000868,
+  "ce": 2.582593028408367,
+  "perplexity": 13.23140311962358,
+  "nats_sum": 5162210.909648008,
+  "targets": 1998848,
+  "rows": 976,
+  "seq_len": 2048,
+  "bpb": 1.3550151829457997,
+  "bpb_nats_sum": 5157566.927339381,
+  "utf8_bytes": 5491301,
+  "special_targets": 1755,
+  "special_nats_sum": 4643.982308627805,
+  "full_vocabulary": true,
+  "bos_handling": "BOS targets count in mean CE; excluded from BPB numerator and denominator",
+  "split_utf8_bytes_metadata": 5497024,
+  "split_utf8_bytes_token_table": 5497024,
+  "tokenizer_sha256": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272",
+  "batch_size": 4,
+  "device": "cuda",
+  "dtype": "torch.bfloat16",
+  "attention_backend": "sdpa",
+  "torch_version": "2.14.1+cu132"
+}
