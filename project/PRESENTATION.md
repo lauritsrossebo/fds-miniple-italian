@@ -6,11 +6,17 @@ section 3. Design comes later, in Canva.
 ## 1. The situation
 
 **We have the results for the main comparison.** Relja sent the evaluation files for the base model,
-all four pilots and 3 of the 4 main runs, including R0 and R20 at the same learning rate. The fourth
-main run is not finished. We assume it is R0 at half the learning rate; the talk doesn't depend on it.
+all four pilots and 3 of the 4 main runs, including R0 and R20 at the same learning rate. On 21
+December the training logs of all four main runs arrived. All four finished. The fourth is R0 at 0.5×
+learning rate, trained but not evaluated.
 
-**Still missing:** the training logs (`metrics.jsonl`), the English benchmarks for R0 and R20, and the
-text samples. The result files are not in the repo yet.
+**Still missing:** the English benchmarks and text samples for the adapted models, the fourth run's
+evaluation, and the GPU evaluation hours and cost. The results are in PR #12.
+
+**Extra finding from the fourth run** (in-run numbers, first 128 dev rows): lowering the learning rate
+is no substitute for English replay. R0 at 0.5× reaches the same Italian as R20 at 1.0× (1.080 vs 1.079
+bits per byte) but much worse English (3.742 vs 3.062). Use it only if asked, and say it is not yet
+evaluated on the full test set.
 
 | Item | Detail |
 |---|---|
@@ -89,7 +95,7 @@ Made by `python project/presentation/make_plots.py` and saved in `project/presen
 | Figure | Shows | Data |
 |---|---|---|
 | `1_main_result.png` | Italian and English error for base, R0 and R20 | Main runs, final |
-| `2_training_curves.png` | Learning Italian and forgetting English during training | **Pilots for now**, marked on the figure |
+| `2_training_curves.png` | Learning Italian and forgetting English during training | Main runs (since 21 December) |
 | `3_italian_benchmarks.png` | The failure case: Italian benchmarks against guessing | Main runs, final |
 
 To swap in the main runs, put their `metrics.jsonl` files in `project/presentation/results/logs/` (any
@@ -182,9 +188,11 @@ Totals: Laurits 2:40, Relja 2:35, Angelo 2:30.
 - This is the main slide: pause after the key line.
 
 **6. Forgetting starts early** (Relja)
-- On the slide: the figure. If it still shows the pilots, keep the "PILOT RUNS" label and say so.
-- Say: the two Italian curves stay close together, while the English curves separate early.
-- Check the title against the main-run curves when they arrive. Drop this slide if we run over time.
+- On the slide: the figure, now from the main runs.
+- Say: the two Italian curves stay close together. Without English, English error jumps from 2.80 to
+  4.16 in the first 41M tokens (10% of training), peaks at 4.35 and partly recovers to 4.05 as the
+  learning rate decays. With 20% English it only reaches 3.26 and ends at 3.06.
+- Drop this slide if we run over time.
 - Handover: "So it predicts Italian text better. Angelo tested whether it can use it."
 
 **7. Better at Italian text, barely at Italian questions** (Angelo)
@@ -235,7 +243,7 @@ ls -lh results.tar.gz
 
 - [ ] GPU price per hour, total cost and total hours, including evaluations and failed runs
 - [ ] Any run that crashed, restarted or was thrown away
-- [ ] What the fourth run is, and when it finishes
+- [x] What the fourth run is: R0 at 0.5×, finished on 20 December, not yet evaluated
 - [ ] Why the runs used micro-batches of 4 without compilation (the repo's launcher uses 20 with it). The
       batch per update is the same, but training ran at about 21,500 tokens per second
 - [ ] Whether any code was changed. The pilots' training code matches the repo, except the launcher
@@ -253,7 +261,7 @@ GPU-hours for all four. The main logs will give the same for the main runs.
 
 - [x] Same number of tokens, starting checkpoint (SHA256) and evaluation data for R0 and R20
 - [x] The three runs reached the end (2,442 updates)
-- [ ] Same learning rate and seed. The learning rate is only in the file names; check `metrics.jsonl`
+- [x] Same learning rate and seed: confirmed in the main-run logs (seed 1337, 1.0× for R0 and R20)
 - [ ] Failed or restarted runs are noted, with the total GPU time
 
 ## 5. Who did what
