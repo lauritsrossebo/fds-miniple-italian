@@ -131,7 +131,7 @@ file name) and run the script again.
 
 First draft in Canva, with speaker notes: https://canva.link/bq9bfdq0vlopvc3
 
-Nine slides in about 7:45, which leaves 15 seconds spare. Each person presents what they worked on,
+Ten slides in about 8:05. If we run over, drop slide 6 ("Forgetting starts early"). Each person presents what they worked on,
 and there are only two handovers.
 
 | # | Slide title | Speaker | Time | Figure |
@@ -139,14 +139,15 @@ and there are only two handovers.
 | 1 | Teaching an English model Italian | Laurits | 0:20 | None |
 | 1b | Overview: the five parts of the talk | Laurits | 0:15 | None |
 | 2 | Research question | Laurits | 0:50 | None |
-| 3 | Experimental setup | Laurits | 1:15 | Simple diagram, made in Canva |
+| 3 | Experimental setup | Laurits | 1:00 | Simple diagram, made in Canva |
+| 3b | Data preparation | Laurits | 0:35 | Four-step flow, made in Canva |
 | 4 | How we trained them | Relja | 0:40 | None |
 | 5 | 20% English prevents most of the forgetting | Relja | 1:10 | `1_main_result.png` |
 | 6 | Forgetting starts early | Relja | 0:45 | `2_training_curves.png` |
 | 7 | Better at Italian text, barely at Italian questions | Angelo | 1:15 | `3_italian_benchmarks.png` |
 | 8 | What we learned | Angelo | 1:15 | None |
 
-Totals: Laurits 2:40, Relja 2:35, Angelo 2:30.
+Totals: Laurits 3:00, Relja 2:35, Angelo 2:30.
 
 **1. Teaching an English model Italian** (Laurits)
 - On the slide: title, Track F, and our three names with one line each on what we did.
@@ -169,10 +170,15 @@ Totals: Laurits 2:40, Relja 2:35, Angelo 2:30.
 - On the slide: one starting model with two arrows, to "100% Italian" and "80% Italian, 20% English".
   Below it, four number boxes: 146M parameters, 400M tokens per run, held-out Italian test set, 1.71×
   more tokens for Italian.
-- Say: both get the same amount of training, so the model with English sees less Italian. The Italian
-  comes from web pages, with duplicates removed and a separate test set. The tokenizer was made for
-  English, so Italian needs 1.71 times as many tokens per byte.
-- Handover: "Relja ran the training and will show what happened."
+- Say: both get the same amount of training, so the model with English sees less Italian. The tokenizer
+  was made for English, so Italian needs 1.71 times as many tokens per byte.
+
+**3b. Data preparation** (Laurits, added 21 December)
+- On the slide: FineWeb-2 Italian → hold out a separate test file → remove exact and near copies →
+  course tokenizer. Below: 500M training tokens, 2M + 2M held-out dev and test, identical on every rebuild.
+- Say: the data was already filtered by FineWeb-2; we only removed copies, so no dev or test text is in
+  training.
+- Handover: "Now Relja will show how we trained the models and what happened."
 
 **4. How we trained them** (Relja)
 - On the slide: 4 short pilots (50M tokens), then the main runs (400M tokens). One RTX 3090, total hours
