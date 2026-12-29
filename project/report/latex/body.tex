@@ -1,0 +1,90 @@
+% Body of the 2-page report. Kept separate so it can be dropped into the course template.
+
+\section{Question and claim}
+\textbf{Track F, starting condition 1:} we continue pretraining the supplied 50B-token English MiniPLE checkpoint
+(146.5M parameters) on Italian web text, and ask how much \emph{English replay} in each update reduces the forgetting
+of English, and at what cost in Italian. Two hypotheses were fixed before the main runs.
+\textbf{H1:} Italian-only training (R0) lowers Italian test bits per byte (BPB) by at least 10\%.
+\textbf{H2:} with 20\% English replay (R20), the rise in English validation cross-entropy (CE) is at most half that of R0
+(given R0's rise is at least 0.02 nats), while R20 keeps at least 90\% of R0's Italian BPB gain.
+\textbf{Claim:} both hold: replay keeps almost all of the Italian gain and most of the English ability. Better Italian
+text prediction, however, barely improved Italian multiple-choice benchmarks. All results are single-seed and preliminary.
+
+\section{Method}
+\textbf{Model and data.} We load only the weights of \texttt{final\_l3\_mix.pt} (49.99B inherited tokens) and train all
+parameters with a fresh Muon + AdamW optimizer: 2\% linear warm-up, then linear decay to zero. Italian data is
+FineWeb-2 \texttt{ita\_Latn} at a pinned revision \cite{fineweb2}: 500M training tokens, and about 2M tokens each for dev and
+test from FineWeb-2's separate test file, with exact and near duplicates removed across splits. We keep the frozen course tokenizer; it needs 1.71$\times$ as many
+tokens per byte for Italian as for English, so Italian is also reported in BPB.
+\textbf{Arms.} Every run has 2{,}442 updates of 80 rows $\times$ 2{,}048 tokens (400.1M tokens), seed 1337, BF16 and the
+same Italian stream. R0 is 100\% Italian; R20 replaces exactly 16 of the 80 rows of every update with the course's
+English Ultra-FineWeb L2 data \cite{ultrafineweb}. Total tokens
+are equal, so R20 sees 20\% fewer Italian tokens. Four 50M-token pilots chose the peak learning rate by lowest Italian
+dev CE: $1.0\times$ (AdamW $6\!\times\!10^{-4}$, Muon $8\!\times\!10^{-4}$) beat $0.5\times$ in both arms. We ran R0
+and R20 at both rates; the $0.5\times$ pair tests whether smaller steps alone limit forgetting.
+\textbf{Evaluation.} The control is the unmodified 50B model. We measure Italian CE and BPB on the full dev and test
+splits, English CE on the course's frozen L2 validation set (128$\times$2{,}048 targets), the course's English zero-shot
+suite without \texttt{--limit}, and four Italian zero-shot benchmarks with lm-evaluation-harness and pinned revisions:
+XCOPA-it \cite{xcopa}, HellaSwag-it and ARC-it (machine-translated by Okapi \cite{okapi}) and Evalita-LLM FAQ
+\cite{evalita} (written in Italian; mean of its 6 prompts). Decisions used only the Italian dev split.
+
+\section{Results}
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Italian test} & English & \multicolumn{3}{c}{English benchmarks (\%)} & \multicolumn{3}{c}{Italian benchmarks (\%)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Model & CE & BPB & L2 CE & HellaSwag & PIQA & ARC-E & XCOPA & HellaS. & Evalita \\
+\midrule
+Base 50B (control) & 4.226 & 2.217 & 2.799 & 39.2$^\dagger$ & 68.0$^\dagger$ & 58.4$^\dagger$ & 49.8 & 28.8 & 26.1 \\
+R0, LR $1.0\times$ & 2.020 & 1.060 & 4.054 & 29.8 & 57.5 & 36.6 & 54.2 & 30.4 & 26.4 \\
+\textbf{R20, LR $1.0\times$} & 2.060 & 1.081 & 3.062 & 33.9 & 63.8 & 51.9 & 54.2 & 31.2 & 27.0 \\
+R0, LR $0.5\times$ & 2.064 & 1.083 & 3.742 & 31.4 & 60.8 & 40.7 & 52.4 & 30.9 & 26.4 \\
+R20, LR $0.5\times$ & 2.114 & 1.109 & 2.973 & 35.9 & 65.2 & 54.0 & 52.0 & 31.0 & 26.3 \\
+\midrule
+Chance & & & & 25 & 50 & 25 & 50 & 25 & 25 \\
+\bottomrule
+\end{tabular}
+\caption{Final models. CE in nats per token; lower is better for CE and BPB. Standard errors: English HellaSwag 0.5,
+PIQA 1.1, ARC-Easy 1.0, XCOPA-it 2.2, HellaSwag-it 0.5, Evalita 2.2 points. ARC-Challenge and ARC-it stay at chance for
+every model (see repository). $^\dagger$Course reference values for the same checkpoint, not re-measured by us.}
+\label{tab:main}
+\end{table}
+
+\textbf{Hypotheses.} H1 holds: Italian test BPB falls by 52.2\% for R0 and 51.3\% for R20. H2 holds: English CE rises
+by $+1.254$ nats for R0 and $+0.262$ for R20 (ratio 0.21), and R20 keeps 98.1\% of R0's BPB gain. The $0.5\times$ pair
+repeats the pattern (ratio 0.18, 97.7\% kept). On the English benchmarks, R0 keeps 34\% of the base model's accuracy
+above chance and R20 keeps 73\%; at $1.0\times$, R20 leads R0 by 4.1 points on HellaSwag, 6.3 on PIQA and 15.3 on
+ARC-Easy (4 to 11 standard errors of the difference).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_main.pdf}
+\caption{(a) English validation CE every 250 updates. (b) Italian test BPB against English CE for the final models
+(markers as in (a); crosses: pilots). Lower left is better.}
+\label{fig:main}
+\end{figure}
+
+\section{Interpretation and failure case}
+R0 and R20 differ only in the 16 English rows per update; everything else is identical. Replay therefore causes the drop in forgetting, at a cost of 2\% of the Italian gain. A smaller learning
+rate is not a substitute: R0 at $0.5\times$ reaches the same Italian test CE as R20 at $1.0\times$ (2.064 against 2.060)
+but loses 3.6 times more English CE ($+0.943$ against $+0.262$), so R20 at $1.0\times$ dominates it
+(Figure~\ref{fig:main}b). Most forgetting happens before the first evaluation at 41M tokens, while the learning rate is
+near its peak, and English partly recovers during the decay (Figure~\ref{fig:main}a). This is consistent with \cite{ibrahim2024}.
+
+\textbf{Failure case.} Italian BPB halved, but the Italian benchmarks barely moved. Only HellaSwag-it, the task
+closest to next-token prediction, improved clearly (+1.5 to +2.3 points). XCOPA-it gained up to 4.4 points, but its
+95\% interval still touches zero, and ARC-it and Evalita FAQ stayed at chance. The model learned Italian form, not the
+knowledge and reasoning these tasks need, which 400M web tokens cannot give a 146.5M model.
+Translation noise is not the whole story: Evalita, written in Italian, is also at chance.
+
+\section{Cost, limitations and reproduction}
+We rented one RTX 3090 for 72 hours (about \$20); logged training took 23.3 GPU-hours. One R0 $0.5\times$ attempt
+stopped when the disk filled and was rerun from scratch.
+\textbf{Limitations:} one seed and one data order per setting, so variability is unmeasured; a single replay
+share; English measured on the public development set; base English benchmarks from the course reference; and no
+generated Italian samples from the adapted models. \textbf{Next experiment:} replay shares of 5\% and 10\% with two data
+orders, to measure variability and find the smallest replay that still satisfies H2.
+\textbf{Reproduction:} the repository holds the code, commands, logs, evaluation files, hashes and a full report.

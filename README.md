@@ -1,3 +1,11 @@
+> **This repository is our team project for the MiniPLE challenge (FDS 2026/27, Sapienza): Track F, Italian
+> continued pretraining of the 50B checkpoint with English replay. Team: Angelo Betza, Laurits Rossebø,
+> Relja Savić.** Start at [project/README.md](project/README.md) for the result, the
+> [two-page report](project/report/report_2pages.pdf), the [full-length report](project/report/full_report.pdf),
+> the [slides](project/presentation/) and [all logs and evaluations](project/results/). Our training code is
+> [`adapt.py`](adapt.py) and [`prepare_italian.py`](prepare_italian.py). The rest of this README is the course's
+> original assignment text.
+
 # MiniPLE: small language models, measurable improvements
 
 Build and test an improvement to a **146,496,016-parameter language model** on **one NVIDIA RTX 3090 (24 GB)**. Choose one main track, state a hypothesis, run controlled experiments, and explain what the evidence supports. A well-explained negative result is a valid research outcome.
