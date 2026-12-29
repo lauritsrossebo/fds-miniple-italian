@@ -13,7 +13,7 @@ LR 1.0x = AdamW 6e-4 / Muon 8e-4 peak; LR 0.5x = half. Every main run: 2,442 upd
 | Path | What it is |
 |---|---|
 | `logs/*.jsonl` | `metrics.jsonl` of all 8 training runs: 4 pilots (`pilot_*_mb4`, 305 updates) and 4 main runs. The first line is the start record: every argument, data/code SHA256, environment, GPU. |
-| `console_logs/*.log.txt` | Console output of three main runs. The R0 LR 1.0x console log was not kept; its `metrics.jsonl` is complete. |
+| `console_logs/*.log.txt` | Console output of the four main runs. |
 | `eval/` | Every evaluation JSON (see naming below). |
 | `summary/runs.csv` | One row per model with every number used in the report tables. |
 | `summary/validation_curves.csv` | Every in-run validation record (data behind Figure 1). |
