@@ -18,9 +18,9 @@ LR 1.0x = AdamW 6e-4 / Muon 8e-4 peak; LR 0.5x = half. Every main run: 2,442 upd
 | `summary/runs.csv` | One row per model with every number used in the report tables. |
 | `summary/validation_curves.csv` | Every in-run validation record (data behind Figure 1). |
 | `summary/summary.json` | The rows above plus environment, code hashes, sources and derived hypothesis checks. |
-| `plots/` | Report figures `fig1`-`fig4` and `slides_*` (figures used in the presentation). `fig1`-`fig3` come from `scripts/report_plots.py`; `fig4` and `slides_*` from the team's `make_plots.py` on the same files. |
+| `plots/` | Report figures `fig1`-`fig4` and `slides_*` (figures used in the presentation). `fig1`-`fig3` come from `scripts/report_plots.py`; `fig4` and `slides_*` from `scripts/make_plots.py` on the same files. |
 | `results/*_result.json` | The course `templates/result.json`, filled for each main run. |
-| `scripts/` | `summarize.py`, `report_plots.py`, `fill_results.py`: rebuild `summary/`, `plots/`, `results/`. |
+| `scripts/` | `summarize.py`, `report_plots.py`, `make_plots.py`, `fill_results.py`: rebuild `summary/`, `plots/`, `results/`. |
 
 ## Evaluation file names
 
