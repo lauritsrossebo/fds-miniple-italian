@@ -82,7 +82,3 @@ Training data, prepared token files (`*.bin` other than the frozen validation fi
 (`*.pt`), Hugging Face caches, credentials or tokens. Keep `baselines/` (including the frozen
 validation set and tokenizer) unchanged. Large artifacts go to course/cloud storage and are
 referenced by SHA256 in the ledger.
-
-## Attribution
-
-Commits made with AI assistance end with a `Co-Authored-By:` trailer naming the assistant.
